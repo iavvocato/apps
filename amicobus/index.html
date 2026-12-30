@@ -160,7 +160,7 @@ const NUMERO_VERDE = '800 259 745';
 const TEL = '800259745';
 const WA_NUM = '393482502731';
 const WA_SHOW = '348 250 2731';
-const CTM_URL = 'https://www.ctmcagliari.it/prenotazione-servizio/';
+const CTM_URL = 'https://www.ctmcagliari.it/amico-bus-2/';
 const SUS_URL = 'https://sus.regione.sardegna.it/sus';
 const TARIFFA = 1.30;
 const ASSOCIAZIONI = [
@@ -667,13 +667,13 @@ const VIEWS = {
   web() {
     return header('Sul sito CTM', false) +
       '<section class="card"><h2>Si è aperto il sito di CTM</h2><ol class="list-plain">' +
-      '<li>I tuoi dati sono già scritti.</li><li>Tocca la casella <strong>☐ Non sono un robot</strong>.</li><li>Poi tocca il tasto blu <strong>PRENOTA</strong>.</li></ol></section>' +
-      '<h2>Hai toccato PRENOTA?</h2>' +
+      '<li>Scorri fino a <strong>Prenota AmicoBus</strong> e controlla i dati.</li><li>Completa il codice fiscale, gli indirizzi e gli orari richiesti da CTM.</li><li>Poi tocca <strong>Invia prenotazione</strong>.</li></ol></section>' +
+      '<h2>Hai inviato la richiesta a CTM?</h2>' +
       '<button class="primary" data-a="web-fatto">✅ Sì, ho prenotato</button>' +
       '<button data-a="web-problema">Non ha funzionato</button>' +
       (V.problema ? '<section class="card"><h3>Cosa può essere successo</h3><ul class="list-plain">' +
         '<li>Se il modulo era vuoto, sul telefono manca lo script di compilazione, oppure la pagina di CTM si è aperta in una finestra con la <strong>X</strong> in alto invece che in Safari: lì lo script non funziona. Su iPhone serve iOS 17 o successivo; in alternativa apri questa app da Safari invece che dall\'icona sulla Home.</li>' +
-        '<li>Se la casella del robot chiede di scegliere delle immagini e non ci riesci, prenota al telefono.</li></ul>' +
+        '<li>Se hai già installato lo script, aggiornalo dalle Impostazioni di Il mio Amicobus. Puoi anche prenotare al telefono.</li></ul>' +
         '<button data-a="telefono">📞 Prenota al telefono</button><button class="quiet" data-a="riepilogo">Riprova sul sito</button></section>' : '');
   },
 
@@ -865,7 +865,7 @@ const VIEWS = {
       '</ol><p class="small">Se al punto 3 non compare “Install”: nel riquadro di Userscripts tocca <strong>+</strong> → <strong>New JS</strong>, cancella il testo di esempio, incolla lo script (pulsante “Copia lo script”) e tocca <strong>Save</strong>. Le voci possono cambiare un po\' tra le versioni di iOS.</p>' +
       '<h3>Android</h3><ol class="list-plain"><li>Installa <strong>Firefox</strong> e il componente aggiuntivo <strong>Violentmonkey</strong>.</li><li>Apri il link dello script qui sotto con Firefox e tocca Installa, oppure copialo e incollalo in un nuovo script.</li><li>Apri questa app con Firefox.</li></ol>' +
       '<div class="row"><button data-a="copia-script">Copia lo script</button><a class="btn" href="amicobus.user.js" target="_blank" rel="noopener">Apri lo script</a></div>' +
-      '<p class="small">Lo script non invia nulla da solo: scrive i dati nel modulo. La casella del robot e il tasto Prenota restano alla persona.</p></details>' +
+      '<p class="small">Lo script precompila alcuni campi del modulo. Controlla i dati, completa i campi richiesti e invia tu la prenotazione.</p></details>' +
 
       '<details class="card"><summary>Copia di sicurezza</summary>' +
       '<p>I dati restano solo su questo telefono. Copia questo codice e conservalo, per esempio in una mail a te stesso. Serve anche per spostare i dati su un altro telefono.</p>' +
