@@ -142,6 +142,17 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
 .example span {border-top:1px solid #47606f;padding-top:8px}
 .feature .example {min-height:260px;justify-content:center}
 #passo-4 .shots {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#aggiornamento { margin-top: 20px; padding: 0; border: 2px solid var(--accent); border-radius: 18px; }
+#aggiornamento summary { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px; list-style:none; margin:0; border-radius:16px; }
+#aggiornamento summary::-webkit-details-marker { display:none }
+#aggiornamento summary strong { display:block; font:700 1.24rem/1.25 var(--font-head) }
+#aggiornamento summary small { display:block; margin-top:5px; color:var(--accent); font-size:1rem }
+#aggiornamento summary svg { flex:none; background:var(--accent); color:var(--accent-ink); padding:9px; width:44px; height:44px; border-radius:50% }
+#aggiornamento[open] svg { transform:rotate(180deg) }
+#aggiornamento:not([open]) .close-label, #aggiornamento[open] .open-label { display:none }
+.update-text { border-top:1px solid var(--line); padding:18px; display:grid; gap:14px; overflow-wrap:anywhere }
+.update-text ol { margin:0; padding-left:1.35em }
+.update-text li + li { margin-top:10px }
 </style>
 </head>
 <body>
@@ -173,9 +184,16 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
 </nav>
 
 <main class="wrap">
-  <section class="block" id="aggiornamento">
+  <details id="aggiornamento">
+    <summary>
+      <span><strong>Hai già installato Il mio Amicobus?</strong>
+        <small class="open-label">Apri le istruzioni per aggiornare lo script</small>
+        <small class="close-label">Chiudi le istruzioni</small>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="update-text">
     <span class="kicker">Nuovo modulo CTM · 30 dicembre 2026</span>
-    <h2>Hai già installato Il mio Amicobus?</h2>
     <p>Conserva l’app e i viaggi salvati. Per compilare il nuovo modulo aggiorna solo lo script.</p>
     <ol>
       <li>Apri lo <a href="../amicobus.user.js">script dell’app</a> e verifica che in alto ci sia <strong>@version 0.4.0</strong>.</li>
@@ -185,7 +203,8 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
     </ol>
     <p>Se avevi salvato la partenza alle 09:45 e vuoi essere a destinazione alle 10:00, scegli <strong>10:00</strong>. Spunta <strong>Ricorda questo orario per le prossime volte</strong> per salvarlo. La vecchia partenza non viene convertita automaticamente.</p>
     <a href="#passo-4">Verifica la compilazione senza inviare una richiesta</a>
-  </section>
+    </div>
+  </details>
   <section class="block" id="cosa-fa">
     <span class="kicker">Cosa fa</span>
     <h2>Chi aiuta prepara tutto una volta, chi viaggia prenota con pochi tocchi</h2>
@@ -531,6 +550,15 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { scegli(t.id.replace('tab-', '')); }); });
   scegli(/Android/i.test(navigator.userAgent) ? 'android' : 'ios');
+})();
+</script>
+<script>
+(() => {
+  const panel = document.getElementById('aggiornamento');
+  function openUpdate() { if (location.hash === '#aggiornamento') panel.open = true; }
+  document.querySelectorAll('a[href="#aggiornamento"]').forEach(a => a.addEventListener('click', () => { panel.open = true; }));
+  window.addEventListener('hashchange', openUpdate);
+  openUpdate();
 })();
 </script>
 </body>
