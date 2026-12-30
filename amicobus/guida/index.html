@@ -135,6 +135,13 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
 .mock-flag { background: var(--warn-bg); color: var(--warn); font-size: 0.85rem; font-weight: 700; }
 .mock-flag .wrap { padding-block: 8px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+[id] { scroll-margin-top: 85px }
+.example {display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#142631;color:#f6fafc;font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
+.example small {text-transform:uppercase;letter-spacing:.08em;color:#93ccff;font-weight:700}
+.example strong {font-size:1.15rem}
+.example span {border-top:1px solid #47606f;padding-top:8px}
+.feature .example {min-height:260px;justify-content:center}
+#passo-4 .shots {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 </style>
 </head>
 <body>
@@ -148,7 +155,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
         <a class="btn btn-dark" href="#installazione">Come si installa</a>
         <a class="btn btn-line" href="../">Apri l'app</a>
       </div>
-      <p class="warn" role="note"><strong>⚠️ Prima di usarla, segui tutta la guida.</strong> L'app compila il modulo di CTM solo dopo l'installazione dell'estensione (<strong>Userscripts</strong> su iPhone, <strong>Violentmonkey</strong> su Android) e dello script, descritta nei passaggi al punto 3. Senza, resta disponibile solo la prenotazione al telefono.</p>
+      <p class="warn"><strong>Per compilare il modulo in automatico</strong> segui il <a href="#passo-3">passo 3</a>. Puoi sempre prenotare al telefono o compilare il modulo a mano.</p>
       <p class="note">Non è un servizio ufficiale di CTM S.p.A. Le prenotazioni le riceve e le conferma soltanto CTM.</p>
     </div>
   </div>
@@ -157,6 +164,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
 <nav class="toc" aria-label="Indice">
   <div class="wrap">
     <a href="#cosa-fa">Cosa fa</a>
+    <a href="#aggiornamento">Aggiorna lo script</a>
     <a href="#prima">Prima di iniziare</a>
     <a href="#installazione">Installazione</a>
     <a href="#uso">Uso di tutti i giorni</a>
@@ -165,11 +173,23 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
 </nav>
 
 <main class="wrap">
-
+  <section class="block" id="aggiornamento">
+    <span class="kicker">Nuovo modulo CTM · 30 dicembre 2026</span>
+    <h2>Hai già installato Il mio Amicobus?</h2>
+    <p>Conserva l’app e i viaggi salvati. Per compilare il nuovo modulo aggiorna solo lo script.</p>
+    <ol>
+      <li>Apri lo <a href="../amicobus.user.js">script dell’app</a> e verifica che in alto ci sia <strong>@version 0.4.0</strong>.</li>
+      <li><strong>iPhone</strong> · In Safari apri il menu della pagina, poi Userscripts. Tocca <strong>Tap to re-install</strong> e conferma. Se il sito di CTM chiede il permesso, segui il passo 3.4.</li>
+      <li><strong>Android</strong> · Apri il link in Firefox e conferma l’aggiornamento in Violentmonkey.</li>
+      <li>Lascia attivo solo <strong>Il mio Amicobus – compila il modulo CTM</strong>. Disattiva eventuali copie di prova, compresa la 0.4.1 sperimentale, che consente l’invio anche durante una prova.</li>
+    </ol>
+    <p>Se avevi salvato la partenza alle 09:45 e vuoi essere a destinazione alle 10:00, scegli <strong>10:00</strong>. Spunta <strong>Ricorda questo orario per le prossime volte</strong> per salvarlo. La vecchia partenza non viene convertita automaticamente.</p>
+    <a href="#passo-4">Verifica la compilazione senza inviare una richiesta</a>
+  </section>
   <section class="block" id="cosa-fa">
     <span class="kicker">Cosa fa</span>
     <h2>Chi aiuta prepara tutto una volta, chi viaggia prenota con pochi tocchi</h2>
-    <p>Prenotare Amicobus chiede di compilare ogni volta un modulo con tredici campi, rispettando orari precisi: il giorno prima dalle 8 alle 13, il venerdì per il fine settimana e per il lunedì. L'app ricorda dati, luoghi e viaggi abituali e dice quando si può prenotare.</p>
+    <p>L’app ricorda i dati della persona e i luoghi abituali. Il semaforo ti indica quando puoi inviare la richiesta a CTM.</p>
     <div class="features">
       <div class="feature">
         <img src="img/app-home.jpg" alt="Schermata iniziale con il semaforo verde e i viaggi prenotati">
@@ -177,12 +197,12 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
         <p>Verde quando si può prenotare, rosso quando no, con il giorno e l'ora della prossima apertura.</p>
       </div>
       <div class="feature">
-        <img src="img/app-scegli.jpg" alt="Scelta del viaggio con le icone dei luoghi">
+        <div class="example"><small>Esempio</small><strong>Dove vuoi andare?</strong><span>🏫 Al Centro diurno</span><span>Arrivo alle 08:30</span><span>⚽ Partita del Cagliari</span><span>Scegli l’ora di arrivo</span></div>
         <h3>I viaggi già pronti</h3>
-        <p>Si tocca il viaggio, si sceglie il giorno, si controlla il riepilogo. Il modulo di CTM arriva già compilato.</p>
+        <p>Scegli il viaggio e il giorno, indica l’ora desiderata di arrivo e controlla il riepilogo.</p>
       </div>
       <div class="feature">
-        <img src="img/app-telefono.jpg" alt="Telefonata guidata con il numero verde e il copione">
+        <div class="example"><small>Esempio</small><strong>Cosa dire</strong><span>«Vorrei prenotare Amicobus per domani. Devo arrivare al centro diurno alle 08:30. Per il ritorno vorrei essere ripreso alle 13:00.»</span></div>
         <h3>La telefonata guidata</h3>
         <p>Il numero verde, l'orario del call center e un copione da leggere all'operatore.</p>
       </div>
@@ -199,9 +219,9 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
     <h2>Cosa serve</h2>
     <ul class="checklist">
       <li><span aria-hidden="true">📱</span><span>Un <strong>iPhone con Safari</strong>, oppure un <strong>telefono Android con Firefox</strong>.</span></li>
-      <li><span aria-hidden="true">🧾</span><span>I dati della persona che viaggia: nome, cognome, telefono, email, gli indirizzi dei luoghi abituali e gli orari.</span></li>
+      <li><span aria-hidden="true">🧾</span><span>I dati della persona che viaggia: nome, cognome, telefono, email, codice fiscale, gli indirizzi dei luoghi abituali e gli orari.</span></li>
       <li><span aria-hidden="true">⏱️</span><span>Circa <strong>15 minuti</strong>, una volta sola. Di solito lo fa chi aiuta: un familiare o un operatore.</span></li>
-      <li><span aria-hidden="true">🔒</span><span>Nessun account. I dati restano sul telefono e arrivano a CTM solo quando si prenota.</span></li>
+      <li><span aria-hidden="true">🔒</span><span>Nessun account. L’app salva i dati nel browser. Quando apri il modulo da qui, i dati passano alla pagina CTM anche in modalità prova.</span></li>
     </ul>
   </section>
 
@@ -259,16 +279,16 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
         <ol>
           <li>Apri l'app e tocca <strong>⚙️ Impostazioni</strong>. Il PIN iniziale è <strong>1234</strong>.</li>
           <li>Tocca <strong>Cancella l'esempio e parti da zero</strong>.</li>
-          <li>In <strong>Persona che viaggia</strong> scrivi nome, cognome, telefono ed email, chi l'accompagna e il tipo di posto a sedere. Scrivi anche la scadenza dell'iscrizione ad Amicobus: l'app avvisa quando va rinnovata.</li>
-          <li>In <strong>Luoghi</strong> aggiungi casa e i posti abituali, con un simbolo, l'indirizzo e il comune.</li>
-          <li>In <strong>Viaggi pronti</strong> crea i tragitti ricorrenti, con l'ora di partenza e, se serve, quella del ritorno.</li>
+          <li>In <strong>Persona che viaggia</strong> scrivi nome, cognome, telefono, email e codice fiscale, chi l'accompagna e il tipo di posto a sedere. Scrivi anche la scadenza dell'iscrizione ad Amicobus: l'app avvisa quando va rinnovata.</li>
+          <li>In <strong>Luoghi</strong> aggiungi casa e i posti abituali, con un simbolo, via o piazza, numero civico e comune nei rispettivi campi.</li>
+          <li>In <strong>Viaggi pronti</strong> scegli da dove parti e dove vai. Indica l’ora desiderata di arrivo a destinazione. Per un viaggio di andata e ritorno seleziona <strong>Anche il ritorno</strong> e indica a che ora vuoi essere ripreso. Per lo stadio il ritorno è previsto dopo la partita.</li>
           <li>In <strong>Altro</strong> cambia il PIN con uno tuo.</li>
         </ol>
-        <p class="callout">In <strong>Copia di sicurezza</strong> c'è un codice con tutti i dati: copialo e conservalo, per esempio in una mail a te stesso. Serve se si cancella l'app o se si cambia telefono.</p>
+        <p class="callout">Il codice in <strong>Copia di sicurezza</strong> contiene anche i dati personali. Conservalo in un luogo protetto se cambi telefono.</p>
       </div>
       <div class="shots">
         <figure class="phone"><img src="img/app-pin.jpg" alt="Tastierino per il PIN delle impostazioni"><figcaption>Il PIN protegge le impostazioni.</figcaption></figure>
-        <figure class="phone"><img src="img/app-impostazioni.jpg" alt="Impostazioni con i dati della persona che viaggia"><figcaption>I dati della persona.</figcaption></figure>
+        <figure class="phone"><div class="example"><small>Esempio</small><strong>Persona che viaggia</strong><span>Maria Esempio</span><span>Telefono ed email</span><span>Codice fiscale</span><span>Accompagnatore</span><span>Tipo di posto</span></div><figcaption>I dati della persona.</figcaption></figure>
       </div>
     </article>
 
@@ -276,7 +296,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
     <article class="step no-shot" id="passo-3">
       <div class="step-body">
         <div class="step-head"><span class="num">3</span><h3>Attiva la compilazione automatica del modulo</h3></div>
-        <p>Serve un'estensione gratuita del browser che, quando l'app apre la pagina di CTM, scrive i dati nel modulo. Non invia nulla da sola: la casella «Non sono un robot» e il tasto Prenota restano alla persona. È il passo più lungo, ma si fa una volta sola.</p>
+        <p>L’estensione esegue lo script 0.4.0 quando apri il modulo dall’app. Controlla i dati e completa i campi vuoti. Se CTM chiede una verifica, segui le indicazioni sul sito. Lo script non invia la prenotazione da solo.</p>
       </div>
     </article>
 
@@ -333,7 +353,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
       <div class="step-body">
         <div class="step-head"><span class="num">3.4</span><h3>Autorizza il sito di CTM</h3></div>
         <ol>
-          <li>In Safari apri la <a href="https://www.ctmcagliari.it/prenotazione-servizio/">pagina di prenotazione Amicobus</a> di CTM.</li>
+          <li>In Safari apri la <a href="https://www.ctmcagliari.it/amico-bus-2/">pagina di prenotazione Amicobus</a> di CTM.</li>
           <li>Tocca di nuovo <strong>≡</strong> → <strong>Userscripts</strong> → <strong>Consenti sempre su questo sito web</strong>.</li>
           <li>Nel riquadro di Userscripts ora compare <strong>«Il mio Amicobus – compila il modulo CTM»</strong>. Il modulo dietro resta vuoto: si riempie solo quando lo apre l'app.</li>
         </ol>
@@ -404,16 +424,16 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
       <div class="step-body">
         <div class="step-head"><span class="num">4</span><h3>Fai una prova</h3></div>
         <ol>
-          <li>In ⚙️ Impostazioni → <strong>Altro</strong> attiva la <strong>modalità prova</strong>, che ignora gli orari di prenotazione.</li>
-          <li>Tocca <strong>Prenota un viaggio</strong>, scegli un viaggio e un giorno, poi <strong>Prenota sul sito CTM</strong>.</li>
-          <li>Si apre <span class="solo-ios">Safari</span><span class="solo-android">Firefox</span> con il modulo compilato e, in basso, il riquadro <strong>«Ho scritto io tutti i dati»</strong>. Controlla data, indirizzi e orari.</li>
-          <li><strong>Non premere Prenota</strong>: partirebbe una richiesta vera a CTM.</li>
+          <li>Usa dati di esempio. In ⚙️ Impostazioni → <strong>Altro</strong> attiva <strong>Modalità prova</strong> per provare anche fuori orario. Se hai già configurato l’app, non cancellare i tuoi viaggi. Ricorda che questa opzione non nasconde i dati salvati.</li>
+          <li>Tocca <strong>Prenota un viaggio</strong>, scegli viaggio e giorno. Inserisci l’ora di arrivo, tocca <strong>Continua</strong> e poi <strong>Prenota sul sito CTM</strong>.</li>
+          <li>Cerca il messaggio <strong>AmicoBus 0.4.0</strong> sopra il modulo e la dicitura <strong>Prova. Non inviare.</strong> Controlla passeggero, data, orari, fermate e civici.</li>
+          <li>In prova lo script 0.4.0 blocca l’invio. <strong>Non toccare Invia prenotazione</strong>. Se il messaggio manca, chiudi la pagina e controlla lo script attivo.</li>
           <li>Torna nell'app e disattiva la modalità prova.</li>
         </ol>
       </div>
       <div class="shots shots-row">
-        <figure class="phone"><img src="img/prova-modulo.jpg" alt="Modulo CTM compilato con i dati di esempio e il riquadro Ho scritto io tutti i dati"><figcaption>Il modulo compilato, con il riquadro in basso.</figcaption></figure>
-        <figure class="phone"><img src="img/prova-captcha.jpg" alt="Fondo del modulo CTM con la casella Non sono un robot e il tasto Prenota evidenziati"><figcaption>In giallo la casella e il tasto da toccare (nella prova, non toccarli).</figcaption></figure>
+        <figure class="phone"><div class="example"><small>Esempio</small><strong>🏫 Centro diurno</strong><span>A che ora vuoi arrivare a destinazione?</span><span>08:30</span><span>☑ Ricorda questo orario per le prossime volte</span></div><figcaption>Arrivo al centro diurno</figcaption></figure>
+        <figure class="phone"><div class="example"><small>Esempio</small><strong>⚽ Cagliari</strong><span>A che ora vuoi arrivare allo stadio?</span><span>14:00</span><span>Partita alle 15:00</span></div><figcaption>Arrivo allo stadio</figcaption></figure>
       </div>
     </article>
   </section>
@@ -425,9 +445,11 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
     <article class="step">
       <div class="step-body">
         <div class="step-head"><span class="num">1</span><h3>Prenota quando il semaforo è verde</h3></div>
-        <p>Si sceglie il viaggio e il giorno, si controlla il riepilogo (anche ad alta voce con 🔊), poi si prenota sul sito o al telefono. Sul sito restano da fare due tocchi: la casella «Non sono un robot» e il tasto Prenota.</p>
+        <p>Scegli il viaggio e il giorno. Alla domanda <strong>A che ora vuoi arrivare a destinazione?</strong> conferma o cambia l’orario. Tocca <strong>Continua</strong>. Puoi ancora correggerlo con <strong>Modifica ora di arrivo</strong> o ascoltare il riepilogo con <strong>Ascolta</strong>.</p>
+        <p><strong>Partita del Cagliari.</strong> Indica quando vuoi essere all’ingresso Distinti. Per esempio, se la partita inizia alle 15:00 e vuoi essere lì un’ora prima, scegli 14:00. Per il ritorno controlla le indicazioni di CTM e completa gli eventuali campi rimasti vuoti.</p>
+        <p>Disattiva la modalità prova e verifica di usare il tuo profilo. Tocca <strong>Prenota sul sito CTM</strong>, controlla i dati e completa il modulo. Segui eventuali verifiche richieste dal sito e tocca <strong>Invia prenotazione</strong> solo per una corsa reale. Se preferisci chiamare, scegli <strong>Prenota al telefono</strong> e leggi il testo proposto.</p>
       </div>
-      <div class="shots"><figure class="phone"><img src="img/app-riepilogo.jpg" alt="Riepilogo del viaggio prima dell'invio"><figcaption>Il riepilogo prima dell'invio.</figcaption></figure></div>
+      <div class="shots"><figure class="phone"><div class="example"><small>Esempio</small><strong>Controlla il viaggio</strong><span>🏠 Casa → 🏫 Centro diurno</span><span>Arrivo alle 08:30</span><span>Ritorno alle 13:00</span><span>Modifica ora di arrivo</span></div><figcaption>Il riepilogo prima dell’invio.</figcaption></figure></div>
     </article>
 
     <article class="step">
@@ -463,16 +485,16 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
       <p>Se la pagina è in Safari, controlla i passi 3.3 e 3.4: lo script deve essere installato e il sito di CTM autorizzato.</p>
     </details>
     <details>
-      <summary>Il modulo è compilato ma non vedo andata e ritorno</summary>
-      <p>Lo script è di una versione vecchia. Ripeti il passo 3.3 (su iPhone la barra verde dice «Tap to re-install»: toccala), oppure il 3.2 su Android: la nuova versione sostituisce quella installata. In cima al testo dello script deve esserci <code>@version 0.2.0</code> o successiva.</p>
+      <summary>Il modulo è compilato solo in parte</summary>
+      <p>Verifica la <a href="#aggiornamento">versione dello script</a>. Controlla codice fiscale, via, civico e comune nelle impostazioni. Se il sito propone più strade, scegli quella giusta e verifica il civico. Controlla anche il tipo di corsa e l’ora di ritorno.</p>
     </details>
     <details>
       <summary>Nel riquadro di Userscripts non compare la barra gialla «Tap to install»</summary>
       <p>Installa lo script a mano. Nell'app tocca ⚙️ Impostazioni → Compilazione automatica → <strong>Copia lo script</strong>. Poi in Safari tocca ≡ → Userscripts e, nel riquadro, tocca <strong>+</strong> → <strong>New JS</strong>, cancella il testo di esempio, incolla e tocca <strong>Save</strong>.</p>
     </details>
     <details>
-      <summary>La casella «Non sono un robot» chiede di scegliere delle immagini</summary>
-      <p>Succede ogni tanto. Se è difficile, usa la telefonata guidata: nel riepilogo tocca <strong>Prenota al telefono</strong>.</p>
+      <summary>CTM mi chiede una verifica di sicurezza. Come procedo?</summary>
+      <p>Segui le indicazioni di CTM. La verifica può cambiare o non comparire. Se hai difficoltà, torna al riepilogo e scegli <strong>Prenota al telefono</strong>.</p>
     </details>
     <details>
       <summary>Come aggiorno l'app?</summary>

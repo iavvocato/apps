@@ -664,7 +664,7 @@ const VIEWS = {
         '<button class="primary" data-a="salva-bozza">💾 Salva e ricordamelo</button>';
     }
     if (carrozzina) h += '<p class="notice">Sul sito non c\'è la casella per la <strong>sedia a rotelle</strong>. È meglio prenotare al telefono, così lo dici all\'operatore.</p>';
-    if (S.prova || S.esempio) h += '<p class="notice">Prova con dati di esempio. Non inviare la richiesta.</p>';
+    if (S.prova || S.esempio) h += '<p class="notice">Modalità prova. Controlla i dati e non inviare la richiesta.</p>';
     const web = '<a class="btn ' + (carrozzina ? '' : 'primary') + '" href="' + esc(hrefCTM(p)) + '" target="_blank" rel="noopener" data-a="apriweb">🌐 Prenota sul sito CTM</a>';
     const tel = '<button class="' + (carrozzina ? 'primary' : '') + '" data-a="telefono">📞 Prenota al telefono' + (aperto ? '' : ' (adesso è chiuso)') + '</button>';
     return h + (carrozzina ? tel + web : web + tel);
@@ -792,6 +792,9 @@ const VIEWS = {
   info() {
     return header('Come funziona Amicobus', true) +
       '<a class="btn yellow" href="guida/" target="_blank" rel="noopener">📖 Guida completa, con le immagini</a>' +
+      '<section class="card"><h3>A che ora vuoi arrivare?</h3><p>Scegli il viaggio e il giorno. Indica quando vuoi essere a destinazione, poi tocca <strong>Continua</strong>. Per le partite del Cagliari scegli quando vuoi essere allo stadio.</p>' +
+      '<p>Se il viaggio aveva solo un’ora di partenza, inserisci l’arrivo. Per salvarlo spunta <strong>Ricorda questo orario per le prossime volte</strong>. Puoi modificarlo anche nel riepilogo.</p></section>' +
+      '<section class="card"><h3>Prima di inviare</h3><p>Controlla codice fiscale, indirizzi, civici e orari. Completa i campi vuoti e segui le eventuali verifiche di CTM. In modalità prova lo script 0.4.0 blocca l’invio. Usa solo dati di esempio per le prove.</p><a href="guida/#aggiornamento" target="_blank" rel="noopener">Come aggiornare lo script</a></section>' +
       '<section class="card"><dl class="facts">' +
       '<dt>Quando viaggia</dt><dd>Tutti i giorni, dalle 7:00 alle 20:00</dd>' +
       '<dt>Dove</dt><dd>' + esc(COMUNI.join(', ')) + '</dd>' +
@@ -806,7 +809,7 @@ const VIEWS = {
       '<section class="card"><h3>Chi ha fatto questa app</h3>' +
       '<p><strong>Il mio Amicobus non è un servizio ufficiale di CTM S.p.A.</strong> È uno strumento gratuito di iAvvocato che aiuta a usare il modulo online e il numero verde di CTM. Le prenotazioni le riceve e le conferma soltanto CTM.</p>' +
       '<h3>I tuoi dati</h3>' +
-      '<p>L\'app non ha account, cookie né statistiche. Quello che inserisci resta in questo browser, su questo telefono. Quando prenoti, i dati vanno a CTM solo attraverso il suo modulo o la tua telefonata.</p>' +
+      '<p>L\'app non ha account, cookie né statistiche. Il browser salva i tuoi dati su questo telefono. Quando apri il modulo, i dati passano alla pagina CTM anche in prova.</p>' +
       '<p class="small">Informazioni sul servizio prese dal sito ctmcagliari.it (pagina Amicobus) a novembre 2026. In caso di differenze valgono le indicazioni di CTM.</p></section>' +
       piede();
   },
