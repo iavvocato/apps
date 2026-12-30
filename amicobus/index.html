@@ -269,9 +269,9 @@ function esempio() {
       { id: 'stadio', nome: 'Stadio (Distinti)', emoji: '⚽', indirizzo: 'Unipol Domus, ingresso dedicato settore Distinti', citta: 'Cagliari' }
     ],
     viaggi: [
-      { id: 'v1', tipo: 'normale', emoji: '🏫', nome: 'Al Centro diurno', da: 'casa', a: 'centro', oraAndata: '08:30', ritorno: true, oraRitorno: '13:00' },
-      { id: 'v2', tipo: 'normale', emoji: '👵', nome: 'Dalla nonna', da: 'casa', a: 'nonna', oraAndata: '16:00', ritorno: true, oraRitorno: '19:00' },
-      { id: 'v3', tipo: 'partita', emoji: '⚽', nome: 'Partita del Cagliari', da: 'casa', a: 'stadio', oraAndata: '', ritorno: true, oraRitorno: '' }
+      { id: 'v1', tipo: 'normale', emoji: '🏫', nome: 'Al Centro diurno', da: 'casa', a: 'centro', oraArrivo: '08:30', ritorno: true, oraRitorno: '13:00' },
+      { id: 'v2', tipo: 'normale', emoji: '👵', nome: 'Dalla nonna', da: 'casa', a: 'nonna', oraArrivo: '16:00', ritorno: true, oraRitorno: '19:00' },
+      { id: 'v3', tipo: 'partita', emoji: '⚽', nome: 'Partita del Cagliari', da: 'casa', a: 'stadio', oraArrivo: '', ritorno: true, oraRitorno: '' }
     ],
     prenotazioni: []
   };
@@ -314,24 +314,17 @@ function withNumber(l) {
   return {...l, indirizzo:[v,n].filter(Boolean).join(' ')};
 }
 function dettagli(p) {
-  const v = { emoji: p.emoji, nome: p.nome, tipo: p.tipo, da: p.da, a: p.a, ritorno: p.ritorno, oraArrivo: p.oraArrivo, oraAndata: p.oraAndata, oraRitorno: p.oraRitorno, oraPartita: p.oraPartita };
+  const v = { emoji: p.emoji, nome: p.nome, tipo: p.tipo, da: p.da, a: p.a, ritorno: p.ritorno, oraArrivo: p.oraArrivo, oraRitorno: p.oraRitorno };
   const da = withNumber(luogo(v.da) || {}), a = withNumber(luogo(v.a) || {});
-  let oraA = p.oraArrivo || v.oraAndata, oraR = v.oraRitorno, testoA, testoR;
-  if (v.tipo === 'partita') {
-    const k = toMin(v.oraPartita || '15:00');
-    testoA = 'Partita del Cagliari alle ' + (v.oraPartita || '15:00') + ': arrivo all\'ingresso Distinti entro le ' + hm(k - 60);
-    testoR = 'Ritorno dopo la partita (le corse partono da 45 minuti dopo la fine)';
-    oraA = 'Partita ore ' + (v.oraPartita || '15:00');
-    oraR = 'Fine partita';
-  }
-  return { v, da, a, oraA, oraR, testoA, testoR, tratte: (v.ritorno ? 2 : 1) - (p.andataAnnullata ? 1 : 0) };
+  const oraA = p.oraArrivo || '', oraR = v.oraRitorno || '';
+  return { v, da, a, oraA, oraR, tratte: (v.ritorno ? 2 : 1) - (p.andataAnnullata ? 1 : 0) };
 }
-function richiestaDa(viaggioObj, dataIso, oraPartita) {
+function richiestaDa(viaggioObj, dataIso) {
   return {
     id: uid(), viaggioId: viaggioObj.id, data: dataIso, stato: 'nuova', canale: null, creata: new Date().toISOString(),
     emoji: viaggioObj.emoji, nome: viaggioObj.nome, tipo: viaggioObj.tipo, da: viaggioObj.da, a: viaggioObj.a,
-    ritorno: viaggioObj.ritorno, oraArrivo: viaggioObj.oraArrivo, oraAndata: viaggioObj.oraAndata, oraRitorno: viaggioObj.oraRitorno,
-    oraPartita: oraPartita || null, passaggioAndata: '', passaggioRitorno: ''
+    ritorno: viaggioObj.ritorno, oraArrivo: viaggioObj.oraArrivo, oraRitorno: viaggioObj.oraRitorno,
+    passaggioAndata: '', passaggioRitorno: ''
   };
 }
 function b64url(obj) {
@@ -366,12 +359,10 @@ function copione(p) {
     'Vorrei prenotare Amicobus per ' + dataLunga(fromIso(p.data)) + '.'
   ];
   if (d.v.tipo === 'partita') {
-    righe.push('È per la partita del Cagliari, che inizia alle ' + (p.oraPartita || '15:00') + '.');
-    righe.push('Andata: parto da ' + d.da.indirizzo + ', ' + d.da.citta + ', e vado allo stadio, ingresso Distinti.');
+    righe.push('È per la partita del Cagliari. Parto da ' + d.da.indirizzo + ', ' + d.da.citta + '. Vorrei arrivare allo stadio, ingresso Distinti, alle ' + p.oraArrivo + '.');
     if (d.v.ritorno) righe.push('Ritorno: dopo la partita torno a ' + d.da.indirizzo + ', ' + d.da.citta + '.');
   } else {
     if (p.oraArrivo) righe.push('Parto da ' + d.da.indirizzo + ', ' + d.da.citta + '. Devo arrivare a ' + d.a.indirizzo + ', ' + d.a.citta + ' alle ' + p.oraArrivo + '.');
-    else righe.push('Andata: parto da ' + d.da.indirizzo + ', ' + d.da.citta + ', alle ' + d.oraA + '. Vado a ' + d.a.indirizzo + ', ' + d.a.citta + '.');
     if (d.v.ritorno) righe.push('Ritorno: parto da ' + d.a.indirizzo + ', ' + d.a.citta + ', alle ' + d.oraR + '. Torno a ' + d.da.indirizzo + ', ' + d.da.citta + '.');
     else righe.push('Mi serve solo l\'andata.');
   }
@@ -486,7 +477,7 @@ function datiMancanti(v) {
   const da = luogo(v.da), a = luogo(v.a);
   if (!da || !da.indirizzo) m.push('indirizzo di partenza');
   if (!a || !a.indirizzo) m.push('indirizzo di arrivo');
-  if (v.tipo !== 'partita' && !v.oraAndata && !v.oraArrivo) m.push('orario di andata');
+  if (!v.oraArrivo) m.push('ora di arrivo a destinazione');
   if (v.tipo !== 'partita' && v.ritorno && !v.oraRitorno) m.push('orario di ritorno');
   return m;
 }
@@ -610,7 +601,7 @@ const VIEWS = {
       '<div class="tiles">' + S.viaggi.map(v => {
         const a = luogo(v.a) || {};
         return '<button class="tile" data-a="viaggio" data-id="' + v.id + '"><span class="emoji" aria-hidden="true">' + esc(v.emoji) + '</span>' + esc(v.nome) +
-          '<span class="small">' + (v.tipo === 'partita' ? 'Allo stadio' : esc(a.nome || '') + ' · ' + esc(v.oraArrivo ? 'arrivo ' + v.oraArrivo : 'partenza ' + v.oraAndata)) + '</span></button>';
+        '<span class="small">' + (v.tipo === 'partita' ? 'Allo stadio' : esc(a.nome || '')) + ' · ' + (v.oraArrivo ? 'arrivo alle ' + esc(v.oraArrivo) : 'scegli l’ora di arrivo') + '</span></button>';
       }).join('') + '</div>';
   },
 
@@ -634,16 +625,18 @@ const VIEWS = {
           '<span class="small" style="font-weight:400">si manda ' + esc(quandoAperta(g.f.inizio, g.f.fine, now)) + '</span></button>').join('') + '</div>' : '');
   },
 
-  partita() {
-    const opzioni = ['12:30', '15:00', '18:00', '20:45'];
-    return header('A che ora inizia la partita?', true) +
-      '<div class="tiles">' + opzioni.map(o => '<button class="tile" data-a="orapartita" data-o="' + o + '"><span class="emoji" aria-hidden="true">⚽</span>' + o + '</button>').join('') + '</div>' +
-      '<label for="partita-altro">Un altro orario<input type="time" id="partita-altro" value="16:00"></label>' +
-      '<button data-a="orapartita-altro">Usa questo orario</button>' +
-      '<p class="small">Il bus ti porta all\'ingresso dedicato dei Distinti almeno un\'ora prima. Il ritorno parte da 45 minuti dopo la fine. Gli orari esatti te li dicono quando ti chiamano per confermare.</p>';
+  arrivo() {
+    const p = V.bozza, stadio = p.tipo === 'partita';
+    return header(stadio ? 'A che ora vuoi arrivare allo stadio?' : 'A che ora vuoi arrivare a destinazione?', true) +
+      '<section class="card"><h2>' + esc(p.nome) + '</h2>' + routeBlock(dettagli(p)) +
+      (stadio ? '<p>Indica quando vuoi essere all’ingresso Distinti. Prevedi almeno un’ora di anticipo sul calcio d’inizio.</p>' : '') +
+      '<label for="arrivo">Ora desiderata di arrivo a destinazione<input type="time" required id="arrivo" value="' + esc(p.oraArrivo || '') + '"></label>' +
+      (viaggio(p.viaggioId) ? '<label class="check"><input type="checkbox" id="ricorda-arrivo"> Ricorda questo orario per le prossime volte</label>' : '') +
+      '</section><button class="primary" data-a="conferma-arrivo">Continua</button>';
   },
 
   riepilogo(now) {
+    if (!V.bozza.oraArrivo) return VIEWS.arrivo();
     const p = V.bozza, d = dettagli(p);
     const mancano = datiMancanti(d.v);
     const carrozzina = S.profilo.posto === 'carrozzina';
@@ -651,11 +644,12 @@ const VIEWS = {
     let h = header('Controlla il viaggio', true) +
       '<section class="card"><p class="small">Viaggio</p><h2>' + esc(dataUmana(fromIso(p.data), now)) + '</h2>' + routeBlock(d) +
       '<dl class="facts">' +
-      (d.v.tipo === 'partita' ? '<dt>Andata</dt><dd>' + esc(d.testoA) + '</dd>' + (d.v.ritorno ? '<dt>Ritorno</dt><dd>' + esc(d.testoR) + '</dd>' : '')
-        : '<dt>' + (p.oraArrivo ? 'Arrivo' : 'Partenza') + '</dt><dd>alle ' + esc(d.oraA) + '</dd>' + (d.v.ritorno ? '<dt>Ritorno</dt><dd>alle ' + esc(d.oraR) + '</dd>' : '<dt>Ritorno</dt><dd>no, solo andata</dd>')) +
+      '<dt>Arrivo</dt><dd>alle ' + esc(d.oraA) + '</dd><dt>Ritorno</dt><dd>' +
+      (!d.v.ritorno ? 'no, solo andata' : d.v.tipo === 'partita' ? 'dopo la partita' : 'alle ' + esc(d.oraR)) + '</dd>' +
       '<dt>Con te</dt><dd>' + (S.profilo.accompagnatore === 'nessuno' ? 'nessuno' : 'un accompagnatore') + '</dd>' +
       '<dt>Costo</dt><dd>' + euro(TARIFFA * d.tratte) + ' <span class="small">(' + euro(TARIFFA) + ' a tratta)</span></dd></dl>' +
       '<button data-a="ascolta-riepilogo">🔊 Ascolta</button></section>';
+    h += '<button class="quiet" data-a="modifica-arrivo">Modifica ora di arrivo</button>';
     if (mancano.length) {
       return h + '<p class="notice">Mancano dei dati: <strong>' + esc(mancano.join(', ')) + '</strong>. Chiedi a chi ti aiuta di inserirli in ⚙️ Impostazioni.</p>';
     }
@@ -670,7 +664,6 @@ const VIEWS = {
         '<button class="primary" data-a="salva-bozza">💾 Salva e ricordamelo</button>';
     }
     if (carrozzina) h += '<p class="notice">Sul sito non c\'è la casella per la <strong>sedia a rotelle</strong>. È meglio prenotare al telefono, così lo dici all\'operatore.</p>';
-    if (!p.oraArrivo) h += '<p class="notice">CTM chiede a che ora vuoi arrivare. Inserisci l’orario sul sito oppure salvalo nelle impostazioni del viaggio per le prossime richieste.</p>';
     if (S.prova || S.esempio) h += '<p class="notice">Prova con dati di esempio. Non inviare la richiesta.</p>';
     const web = '<a class="btn ' + (carrozzina ? '' : 'primary') + '" href="' + esc(hrefCTM(p)) + '" target="_blank" rel="noopener" data-a="apriweb">🌐 Prenota sul sito CTM</a>';
     const tel = '<button class="' + (carrozzina ? 'primary' : '') + '" data-a="telefono">📞 Prenota al telefono' + (aperto ? '' : ' (adesso è chiuso)') + '</button>';
@@ -863,10 +856,9 @@ const VIEWS = {
         '<label for="v-n-' + i + '">Nome<input id="v-n-' + i + '" data-p="viaggi.' + i + '.nome" value="' + esc(v.nome) + '"></label></div>' +
         '<div class="row"><label for="v-da-' + i + '">Da<select id="v-da-' + i + '" data-p="viaggi.' + i + '.da">' + optL(v.da) + '</select></label>' +
         '<label for="v-a-' + i + '">A<select id="v-a-' + i + '" data-p="viaggi.' + i + '.a">' + optL(v.a) + '</select></label></div>' +
-        (v.tipo === 'partita' ? '<p class="small">Viaggio per la partita: l\'orario si sceglie al momento della prenotazione.</p>' :
-          (v.oraAndata && !v.oraArrivo ? '<p>Partenza salvata alle ' + esc(v.oraAndata) + '. Scegli l’ora di arrivo.</p>' : '') +
-          '<div class="row"><label for="v-oa-' + i + '">Ora di arrivo a destinazione<input id="v-oa-' + i + '" type="time" min="07:00" max="20:00" data-p="viaggi.' + i + '.oraArrivo" value="' + esc(v.oraArrivo || '') + '"></label>' +
-          '<label for="v-or-' + i + '">Ora di ritorno<input id="v-or-' + i + '" type="time" min="07:00" max="20:00" data-p="viaggi.' + i + '.oraRitorno" value="' + esc(v.oraRitorno) + '"' + (v.ritorno ? '' : ' disabled') + '></label></div>') +
+        '<label for="v-oa-' + i + '">Ora desiderata di arrivo a destinazione<input id="v-oa-' + i + '" type="time" data-p="viaggi.' + i + '.oraArrivo" value="' + esc(v.oraArrivo || '') + '"></label>' +
+        (v.tipo === 'partita' ? '<p class="small">Puoi scegliere l’arrivo allo stadio per ogni partita.</p>' :
+          '<label for="v-or-' + i + '">Ora di ritorno<input id="v-or-' + i + '" type="time" min="07:00" max="20:00" data-p="viaggi.' + i + '.oraRitorno" value="' + esc(v.oraRitorno) + '"' + (v.ritorno ? '' : ' disabled') + '></label>') +
         '<label class="check" for="v-rit-' + i + '"><input type="checkbox" id="v-rit-' + i + '" data-p="viaggi.' + i + '.ritorno"' + (v.ritorno ? ' checked' : '') + '> Anche il ritorno</label>' +
         '<button class="quiet danger" data-a="del-viaggio" data-i="' + i + '">Elimina viaggio</button></div>').join('') +
       '<div class="row"><button data-a="add-viaggio">+ Aggiungi un viaggio</button><button data-a="add-partita">+ Viaggio per la partita</button></div></details>' +
@@ -976,13 +968,21 @@ document.addEventListener('click', e => {
     case 'promemoria': go('promemoria', { id: el.dataset.id }); break;
     case 'apri-bozza': { const p = pren(el.dataset.id); if (p) go('riepilogo', { bozza: p }); break; }
     case 'data': scegliData(viaggio(V.viaggioId), el.dataset.d); break;
-    case 'orapartita': V.bozza.oraPartita = el.dataset.o; go('riepilogo', { bozza: V.bozza }); break;
-    case 'orapartita-altro': { const t = document.getElementById('partita-altro').value || '15:00'; V.bozza.oraPartita = t; go('riepilogo', { bozza: V.bozza }); break; }
+    case 'modifica-arrivo': go('arrivo', { bozza: V.bozza }); break;
+    case 'conferma-arrivo': {
+      const campo = document.getElementById('arrivo');
+      if (!campo.reportValidity() || !campo.value) break;
+      const p = V.bozza, v = viaggio(p.viaggioId);
+      p.oraArrivo = campo.value;
+      if (v && document.getElementById('ricorda-arrivo')?.checked) v.oraArrivo = campo.value;
+      save();
+      go('riepilogo', { bozza: p }); break;
+    }
     case 'riepilogo': go('riepilogo', { bozza: V.bozza }); break;
     case 'ascolta-riepilogo': {
       const p = V.bozza, d = dettagli(p);
       parla('Viaggio di ' + dataLunga(fromIso(p.data)) + '. Da ' + d.da.nome + ' a ' + d.a.nome + '. ' +
-        (d.v.tipo === 'partita' ? d.testoA + '.' : (V.bozza.oraArrivo ? 'Arrivo alle ' : 'Partenza alle ') + d.oraA + '.' + (d.v.ritorno ? ' Ritorno alle ' + d.oraR + '.' : '')) +
+        'Arrivo a destinazione alle ' + d.oraA + '.' + (d.v.ritorno ? (d.v.tipo === 'partita' ? ' Ritorno dopo la partita.' : ' Ritorno alle ' + d.oraR + '.') : '') +
         ' Costo ' + euro(TARIFFA * d.tratte).replace(' €', ' euro') + '.');
       break;
     }
@@ -1031,14 +1031,14 @@ document.addEventListener('click', e => {
     case 'del-luogo': S.luoghi.splice(+el.dataset.i, 1); save(); reopen(1); break;
     case 'add-viaggio': {
       const casa = S.luoghi[0], altro = S.luoghi[1] || S.luoghi[0];
-      S.viaggi.push({ id: uid(), tipo: 'normale', emoji: '🏫', nome: 'Nuovo viaggio', da: casa ? casa.id : '', a: altro ? altro.id : '', oraArrivo: '09:00', oraAndata: '', ritorno: true, oraRitorno: '12:00' });
+      S.viaggi.push({ id: uid(), tipo: 'normale', emoji: '🏫', nome: 'Nuovo viaggio', da: casa ? casa.id : '', a: altro ? altro.id : '', oraArrivo: '', ritorno: true, oraRitorno: '12:00' });
       S.esempio = false; save(); reopen(2); break;
     }
     case 'add-partita': {
       let st = S.luoghi.find(l => l.emoji === '⚽');
       if (!st) { st = { id: uid(), nome: 'Stadio (Distinti)', emoji: '⚽', indirizzo: 'Unipol Domus, ingresso dedicato settore Distinti', citta: 'Cagliari' }; S.luoghi.push(st); }
       const casa = S.luoghi[0];
-      S.viaggi.push({ id: uid(), tipo: 'partita', emoji: '⚽', nome: 'Partita del Cagliari', da: casa.id, a: st.id, oraAndata: '', ritorno: true, oraRitorno: '' });
+      S.viaggi.push({ id: uid(), tipo: 'partita', emoji: '⚽', nome: 'Partita del Cagliari', da: casa.id, a: st.id, oraArrivo: '', ritorno: true, oraRitorno: '' });
       save(); reopen(2); break;
     }
     case 'del-viaggio': S.viaggi.splice(+el.dataset.i, 1); save(); reopen(2); break;
@@ -1067,7 +1067,7 @@ function reopen(idx) {
 }
 function scegliData(v, dataIso) {
   const bozza = richiestaDa(v, dataIso);
-  if (v.tipo === 'partita') go('partita', { bozza }); else go('riepilogo', { bozza });
+  go('arrivo', { bozza });
 }
 function registra(bozza, canale) {
   bozza.stato = 'inviata'; bozza.canale = canale;
