@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Il mio Amicobus – compila il modulo CTM
 // @namespace    il-mio-amicobus
-// @version      0.4.0
+// @version      0.5.0
 // @description  Precompila alcuni campi nel nuovo modulo AmicoBus. La conferma è manuale.
 // @author       iAvvocato
 // @homepageURL  https://apps.iavvocato.cloud/amicobus/
@@ -25,7 +25,7 @@
   note.setAttribute('role','status');
   note.style.cssText = 'background:#124878;color:white;padding:16px;font:18px/1.5 system-ui;text-align:left';
   function report(message) {
-    note.textContent = 'AmicoBus 0.4.0 · ' + message;
+    note.textContent = 'AmicoBus 0.5.0 · ' + message;
     note.scrollIntoView({block:'center'});
   }
   document.body.prepend(note);
@@ -269,6 +269,92 @@
     'amico-arrivalDateTime-date':'data di arrivo','amico-departureDateTime-date':'data del ritorno'};
   report(warning + (missing.length ? 'Controlla questi campi — ' + missing.map(k=>labels[k]||k).join(', ') + '. ' : 'Controlla il viaggio. ') +
     (data.prova ? 'Prova. Non inviare.' : 'Completa i campi vuoti. Se è tutto corretto, tocca Invia prenotazione.'));
+  // Il riepilogo descrive la richiesta originale, non eventuali correzioni sul sito.
+  function showTrip() {
+    const panel = document.createElement('section');
+    panel.setAttribute('aria-label','Viaggio scelto nell’app');
+    panel.style.cssText = 'background:#124878;color:white;padding:16px;border-radius:0 0 16px 16px;font:19px/1.45 system-ui;text-align:left;overflow-wrap:anywhere;box-sizing:border-box';
+    note.style.marginBottom = '0';
+    note.after(panel);
+    function line(tag, text) {
+      const el = document.createElement(tag);
+      el.style.cssText = 'display:block;color:white;font:inherit;margin:0 0 10px';
+      el.textContent = text;
+      panel.append(el);
+      return el;
+    }
+    const place = (addr,city) => [addr?.v,addr?.n,city].filter(Boolean).join(' ') || 'da verificare';
+    const date = new Date(data.d+'T12:00:00');
+    const day = isNaN(date.getTime()) ? 'Data da verificare' :
+      date.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const tripLines = [
+      day, 'Da ' + place(data.da,data.a?.pc), 'A ' + place(data.aDest,data.a?.ac),
+      data.arrivo ? 'Arrivo desiderato alle '+data.arrivo : 'Orario di arrivo da completare',
+      roundTrip ? (data.ritorno ? 'Ritorno alle '+data.ritorno : 'Orario di ritorno da completare') : 'Solo andata'
+    ];
+    line('strong','Viaggio scelto nell’app').style.fontWeight = 'bold';
+    tripLines.forEach(text=>line('div',text));
+    const status = line('div','');
+    status.setAttribute('role','status');
+    function action(text,fn) {
+      const b = line('button',text);
+      b.type = 'button';
+      b.style.cssText = 'display:block;box-sizing:border-box;width:100%;min-height:60px;margin:12px 0 0;padding:14px 8px;border:2px solid white;border-radius:14px;background:white;color:#10273a;font:700 20px/1.25 system-ui;cursor:pointer;white-space:normal';
+      b.addEventListener('click',fn);
+      return b;
+    }
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      let playing;
+      const listen=action('Ascolta il viaggio',()=>{
+        if (playing) { stopVoice(); return; }
+        const u=new SpeechSynthesisUtterance(['Viaggio scelto nell’app',...tripLines,note.textContent.split(' · ').slice(1).join(' ')].join('. '));
+        u.lang='it-IT'; u.rate=0.9;
+        playing=u;
+        listen.textContent='Ferma la lettura';
+        u.onend=u.onerror=()=>{ if (playing===u) { playing=null; listen.textContent='Ascolta il viaggio'; } };
+        window.speechSynthesis.speak(u);
+      });
+      function stopVoice() {
+        if (!playing) return;
+        playing=null;
+        window.speechSynthesis.cancel();
+        listen.textContent='Ascolta il viaggio';
+      }
+      window.addEventListener('pagehide',stopVoice);
+    }
+    function submitControl() {
+      const candidates=[...root.querySelectorAll('button,input[type="submit"]')].filter(el=>
+        /invia\s+prenotazione/i.test(el.textContent || el.value || el.getAttribute('aria-label') || ''));
+      return candidates.length===1 ? candidates[0] : null;
+    }
+    function highlight() {
+      const b=submitControl();
+      if (!b || b.hasAttribute('data-amico-large')) return;
+      b.setAttribute('data-amico-large','');
+      b.style.cssText += ';width:100%!important;max-width:100%!important;min-height:68px!important;font-size:22px!important;font-weight:700!important;white-space:normal!important;box-sizing:border-box!important;scroll-margin:100px 0';
+      if (data.prova) {
+        b.disabled=true;
+        b.setAttribute('aria-label','Invio disattivato in modalità prova');
+      }
+    }
+    highlight();
+    new MutationObserver(highlight).observe(root,{childList:true,subtree:true});
+    const review=action(data.prova ? 'Vedi il modulo di prova' : 'Vai al pulsante di invio',()=>{
+      if (missing.length || warning) { host.scrollIntoView({block:'start'}); return; }
+      const b=submitControl();
+      if (!b) status.textContent='Controlla il modulo qui sotto.';
+      const target=b || host;
+      target.scrollIntoView({block:'center'});
+      if (b && !b.disabled) b.focus({preventScroll:true});
+    });
+    review.style.background='#ffda65';
+    review.style.borderColor='#ffda65';
+    if (missing.length || warning) {
+      review.textContent='Controlla il modulo';
+    }
+    note.scrollIntoView({block:'start'});
+  }
+  showTrip();
   } catch (error) {
     report('Compilazione interrotta (' + error.name + ').');
   }
