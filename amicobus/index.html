@@ -96,6 +96,9 @@ button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visi
 .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 1.12rem; min-height: 72px; }
 .yellow { background: var(--bus); color: var(--bus-ink); border-color: var(--bus); }
 .danger { color: var(--stop); border-color: var(--stop); }
+.trip-row { display:grid; grid-template-columns:minmax(0,1fr) 46px 46px; gap:8px; align-items:center; margin:10px 0; overflow-wrap:anywhere; }
+.trip-row button { padding:0; min-height:46px; margin:0; font-size:1.3rem; }
+.trip-row button:disabled { opacity:.3; }
 .quiet { min-height: 48px; width: auto; font-size: 0.92rem; padding: 8px 14px; }
 .back { min-height: 48px; width: auto; align-self: flex-start; font-size: 0.95rem; }
 .emoji { font-size: 1.7em; line-height: 1; }
@@ -577,6 +580,19 @@ function cardPrenotazione(p, now) {
 }
 
 /* ---------- Schermate ---------- */
+function tripOrder() {
+  if (S.viaggi.length < 2) return '';
+  return '<strong>Ordine dei riquadri</strong><p class="small">Usa le frecce. I viaggi appariranno da sinistra a destra, riga per riga. L’ordine si salva automaticamente su questo dispositivo.</p>' +
+    S.viaggi.map((v,i) => {
+      const name = esc(v.nome || 'Viaggio senza nome');
+      const arrow = step => '<button type="button" class="quiet" data-a="move-trip" data-i="' + i + '" data-step="' + step +
+        '" aria-label="Sposta ' + (step < 0 ? 'su ' : 'giù ') + name + ', posizione ' + (i+1) + '"' +
+        (S.viaggi[i+step] ? '' : ' disabled') + '>' + (step < 0 ? '↑' : '↓') + '</button>';
+      return '<div class="trip-row"><span>' + (i+1) + '. ' + esc(v.emoji || '') + ' ' + name +
+        (v.oraArrivo ? ' · ' + esc(v.oraArrivo) : '') + '</span>' + arrow(-1) + arrow(1) + '</div>';
+    }).join('') + '<p class="small" role="status" id="trip-status"></p><strong>Modifica i viaggi</strong>';
+}
+
 const VIEWS = {
   home(now) {
     const attive = S.prenotazioni.filter(p => fromIso(p.data) >= dayStart(now)).sort((a, b) => a.data.localeCompare(b.data));
@@ -854,7 +870,7 @@ const VIEWS = {
         '<button class="quiet danger" data-a="del-luogo" data-i="' + i + '">Elimina luogo</button></div>').join('') +
       '<button data-a="add-luogo">+ Aggiungi un luogo</button></details>' +
 
-      '<details class="card"><summary>Viaggi pronti</summary>' +
+      '<details class="card"><summary>Viaggi pronti</summary><div id="trip-order">' + tripOrder() + '</div>' +
       S.viaggi.map((v, i) => '<div class="edit-item"><div class="row"><label for="v-e-' + i + '" style="flex:0 0 90px">Simbolo<select id="v-e-' + i + '" data-p="viaggi.' + i + '.emoji">' + optE(v.emoji) + '</select></label>' +
         '<label for="v-n-' + i + '">Nome<input id="v-n-' + i + '" data-p="viaggi.' + i + '.nome" value="' + esc(v.nome) + '"></label></div>' +
         '<div class="row"><label for="v-da-' + i + '">Da<select id="v-da-' + i + '" data-p="viaggi.' + i + '.da">' + optL(v.da) + '</select></label>' +
@@ -934,6 +950,9 @@ document.addEventListener('change', e => {
     l.civico = parts.n;
   }
   setPath(el.dataset.p, val);
+  if (/^viaggi\.\d+\.(nome|oraArrivo)$/.test(el.dataset.p)) {
+    document.getElementById('trip-order').innerHTML = tripOrder();
+  }
   if (el.dataset.p !== 'prova' && el.dataset.p !== 'pin') S.esempio = false;
   save();
   if (el.type === 'checkbox' || el.tagName === 'SELECT') {
@@ -1043,6 +1062,22 @@ document.addEventListener('click', e => {
       const casa = S.luoghi[0];
       S.viaggi.push({ id: uid(), tipo: 'partita', emoji: '⚽', nome: 'Partita del Cagliari', da: casa.id, a: st.id, oraArrivo: '', ritorno: true, oraRitorno: '' });
       save(); reopen(2); break;
+    }
+    case 'move-trip': {
+      const i = Number(el.dataset.i), step = Number(el.dataset.step), j = i + step;
+      if (V.view !== 'config' || !Number.isInteger(i) || Math.abs(step) !== 1 || !S.viaggi[i] || !S.viaggi[j]) break;
+      [S.viaggi[i], S.viaggi[j]] = [S.viaggi[j], S.viaggi[i]];
+      save();
+      const open = [...document.querySelectorAll('details')].map(d => d.open);
+      render();
+      document.querySelectorAll('details').forEach((d,k) => { d.open = open[k]; });
+      const direction = S.viaggi[j+step] ? step : -step;
+      const button = document.querySelector('[data-a="move-trip"][data-i="' + j + '"][data-step="' + direction + '"]');
+      button.focus({preventScroll:true});
+      button.scrollIntoView({block:'nearest'});
+      document.getElementById('trip-status').textContent = storageOk ?
+        'Ordine salvato. ' + S.viaggi[j].nome + ' in posizione ' + (j+1) + '.' : 'Impossibile salvare l’ordine su questo dispositivo.';
+      break;
     }
     case 'del-viaggio': S.viaggi.splice(+el.dataset.i, 1); save(); reopen(2); break;
     case 'copia-script':
