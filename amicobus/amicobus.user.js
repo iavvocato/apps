@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Il mio Amicobus – compila il modulo CTM
 // @namespace    il-mio-amicobus
-// @version      0.5.0
+// @version      0.5.1
 // @description  Precompila alcuni campi nel nuovo modulo AmicoBus. La conferma è manuale.
 // @author       iAvvocato
 // @homepageURL  https://apps.iavvocato.cloud/amicobus/
@@ -25,7 +25,7 @@
   note.setAttribute('role','status');
   note.style.cssText = 'background:#124878;color:white;padding:16px;font:18px/1.5 system-ui;text-align:left';
   function report(message) {
-    note.textContent = 'AmicoBus 0.5.0 · ' + message;
+    note.textContent = 'AmicoBus 0.5.1 · ' + message;
     note.scrollIntoView({block:'center'});
   }
   document.body.prepend(note);
@@ -271,9 +271,11 @@
     (data.prova ? 'Prova. Non inviare.' : 'Completa i campi vuoti. Se è tutto corretto, tocca Invia prenotazione.'));
   // Il riepilogo descrive la richiesta originale, non eventuali correzioni sul sito.
   function showTrip() {
-    const panel = document.createElement('section');
+    // CTM floats every section to the left. Keep the summary in normal flow.
+    const panel = document.createElement('div');
+    panel.setAttribute('role','region');
     panel.setAttribute('aria-label','Viaggio scelto nell’app');
-    panel.style.cssText = 'background:#124878;color:white;padding:16px;border-radius:0 0 16px 16px;font:19px/1.45 system-ui;text-align:left;overflow-wrap:anywhere;box-sizing:border-box';
+    panel.style.cssText = 'display:block;float:none!important;clear:both;width:100%;max-width:100%;min-width:0;background:#124878;color:white;padding:16px;border-radius:0 0 16px 16px;font:19px/1.45 system-ui;text-align:left;overflow-wrap:anywhere;box-sizing:border-box';
     note.style.marginBottom = '0';
     note.after(panel);
     function line(tag, text) {
@@ -340,7 +342,12 @@
     highlight();
     new MutationObserver(highlight).observe(root,{childList:true,subtree:true});
     const review=action(data.prova ? 'Vedi il modulo di prova' : 'Vai al pulsante di invio',()=>{
-      if (missing.length || warning) { host.scrollIntoView({block:'start'}); return; }
+      if (data.prova || missing.length || warning) {
+        const first = root.getElementById('amico-firstName');
+        const start = root.querySelector('h1,h2,h3,[role="heading"]') || first || host;
+        start.scrollIntoView({block:'center', inline:'nearest'});
+        return;
+      }
       const b=submitControl();
       if (!b) status.textContent='Controlla il modulo qui sotto.';
       const target=b || host;
