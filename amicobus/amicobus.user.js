@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Il mio Amicobus – compila il modulo CTM
 // @namespace    il-mio-amicobus
-// @version      0.5.1
+// @version      0.6.0
 // @description  Precompila alcuni campi nel nuovo modulo AmicoBus. La conferma è manuale.
 // @author       iAvvocato
 // @homepageURL  https://apps.iavvocato.cloud/amicobus/
@@ -25,7 +25,7 @@
   note.setAttribute('role','status');
   note.style.cssText = 'background:#124878;color:white;padding:16px;font:18px/1.5 system-ui;text-align:left';
   function report(message) {
-    note.textContent = 'AmicoBus 0.5.1 · ' + message;
+    note.textContent = 'AmicoBus 0.6.0 · ' + message;
     note.scrollIntoView({block:'center'});
   }
   document.body.prepend(note);
@@ -268,7 +268,7 @@
     'amico-phone':'telefono','amico-fiscalCode':'codice fiscale','amico-routeDateTime-date':'data',
     'amico-arrivalDateTime-date':'data di arrivo','amico-departureDateTime-date':'data del ritorno'};
   report(warning + (missing.length ? 'Controlla questi campi — ' + missing.map(k=>labels[k]||k).join(', ') + '. ' : 'Controlla il viaggio. ') +
-    (data.prova ? 'Prova. Non inviare.' : 'Completa i campi vuoti. Se è tutto corretto, tocca Invia prenotazione.'));
+    (data.prova ? 'Prova. Non inviare.' : 'Controlla i dati prima di inviare.'));
   // Il riepilogo descrive la richiesta originale, non eventuali correzioni sul sito.
   function showTrip() {
     // CTM floats every section to the left. Keep the summary in normal flow.
@@ -323,6 +323,10 @@
         listen.textContent='Ascolta il viaggio';
       }
       window.addEventListener('pagehide',stopVoice);
+    } else {
+      const unavailable=action('Ascolta il viaggio',()=>{});
+      unavailable.disabled=true;
+      line('div','Lettura vocale non disponibile su questo dispositivo.');
     }
     function submitControl() {
       const candidates=[...root.querySelectorAll('button,input[type="submit"]')].filter(el=>
@@ -341,24 +345,65 @@
     }
     highlight();
     new MutationObserver(highlight).observe(root,{childList:true,subtree:true});
-    const review=action(data.prova ? 'Vedi il modulo di prova' : 'Vai al pulsante di invio',()=>{
-      if (data.prova || missing.length || warning) {
-        const first = root.getElementById('amico-firstName');
-        const start = root.querySelector('h1,h2,h3,[role="heading"]') || first || host;
-        start.scrollIntoView({block:'center', inline:'nearest'});
-        return;
-      }
-      const b=submitControl();
-      if (!b) status.textContent='Controlla il modulo qui sotto.';
-      const target=b || host;
-      target.scrollIntoView({block:'center'});
-      if (b && !b.disabled) b.focus({preventScroll:true});
-    });
-    review.style.background='#ffda65';
-    review.style.borderColor='#ffda65';
-    if (missing.length || warning) {
-      review.textContent='Controlla il modulo';
+    const privacy=line('div','');
+    privacy.style.fontSize='16px';
+    if (data.prova) {
+      privacy.textContent='Modalità prova. L’invio è disattivato.';
+    } else {
+      privacy.append('PRENOTA invia subito la richiesta. Inviando dichiari di aver letto e accettato l’');
+      const link=document.createElement('a');
+      link.href='https://www.ctmcagliari.it/privacy-policy/privacy-policy-amicobus/';
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent='informativa sulla privacy di CTM';
+      link.style.cssText='color:white;text-decoration:underline';
+      privacy.append(link,'.');
     }
+
+    let locked=false;
+    function ready() {
+      if (locked || data.prova !== false || missing.length || warning ||
+          !data.n || !data.c || !data.t || !data.d || !trip?.isConnected ||
+          !host.isConnected || host.shadowRoot!==root || ![...checks.values()].every(ok=>ok())) return null;
+      const b=submitControl();
+      if (!b || b.matches(':disabled,[aria-disabled="true"]') || !b.getClientRects().length ||
+          b.closest('[hidden],[inert]') || getComputedStyle(b).visibility==='hidden' ||
+          root.querySelector('input:invalid,select:invalid,textarea:invalid,[aria-invalid="true"]')) return null;
+      return b;
+    }
+    function lock(message) {
+      locked=true;
+      book.disabled=true;
+      book.style.opacity='0.65';
+      status.textContent=message;
+    }
+    const checkMessage='Controlla i dati nel modulo CTM. Per inviare usa il pulsante in fondo al modulo.';
+    const book=action('PRENOTA',()=>{
+      if (locked || data.prova) return;
+      const b=ready();
+      if (!b) { lock(checkMessage); return; }
+      lock('Attendi il messaggio di CTM. Se richiesto, completa la verifica sul sito.');
+      if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+      // One activation of CTM’s own control. Validation and the response remain with CTM.
+      b.scrollIntoView({block:'center', inline:'nearest'});
+      b.click();
+    });
+    book.style.cssText+=';background:#ffda65;border-color:#ffda65;min-height:72px;font-size:26px';
+    if (!ready()) lock(data.prova ? '' : checkMessage);
+    function changed() {
+      if (!locked) lock('Il modulo è cambiato. Controlla i dati e usa il pulsante in fondo al modulo CTM.');
+    }
+    for (const event of ['input','change','submit']) root.addEventListener(event,changed,true);
+    root.addEventListener('click',e=>{
+      if (e.target.closest('button,input[type="submit"],[role="radio"]')) changed();
+    },true);
+    const review=action('Ri-controlla il modulo',()=>{
+      const first=root.getElementById('amico-firstName');
+      const start=root.querySelector('h1,h2,h3,[role="heading"]') || first || host;
+      start.scrollIntoView({block:'center',inline:'nearest'});
+    });
+    review.style.background='transparent';
+    review.style.color='white';
     note.scrollIntoView({block:'start'});
   }
   showTrip();

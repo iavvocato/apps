@@ -196,7 +196,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
     <span class="kicker">Nuovo modulo CTM · 30 dicembre 2026</span>
     <p>Conserva l’app e i viaggi salvati. Per compilare il nuovo modulo aggiorna solo lo script.</p>
     <ol>
-      <li>Apri lo <a href="../amicobus.user.js">script dell’app</a> e verifica che in alto ci sia <strong>@version 0.5.1</strong>.</li>
+      <li>Apri lo <a href="../amicobus.user.js">script dell’app</a> e verifica che in alto ci sia <strong>@version 0.6.0</strong>.</li>
       <li><strong>iPhone</strong> · In Safari apri il menu della pagina, poi Userscripts. Tocca <strong>Tap to re-install</strong> e conferma. Se il sito di CTM chiede il permesso, segui il passo 3.4.</li>
       <li><strong>Android</strong> · Apri il link in Firefox e conferma l’aggiornamento in Violentmonkey.</li>
       <li>Lascia attivo solo <strong>Il mio Amicobus – compila il modulo CTM</strong>. Disattiva eventuali copie di prova, compresa la 0.4.1 sperimentale, che consente l’invio anche durante una prova.</li>
@@ -315,7 +315,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
     <article class="step no-shot" id="passo-3">
       <div class="step-body">
         <div class="step-head"><span class="num">3</span><h3>Attiva la compilazione automatica del modulo</h3></div>
-        <p>L’estensione esegue lo script 0.5.1 quando apri il modulo dall’app. Controlla i dati e completa i campi vuoti. Se CTM chiede una verifica, segui le indicazioni sul sito. Lo script non invia la prenotazione da solo.</p>
+        <p>L’estensione esegue lo script 0.6.0 quando apri il modulo dall’app. Controlla i dati e completa i campi vuoti. Se CTM chiede una verifica, segui le indicazioni sul sito. Lo script non invia la prenotazione da solo.</p>
       </div>
     </article>
 
@@ -445,8 +445,8 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
         <ol>
           <li>Usa dati di esempio. In ⚙️ Impostazioni → <strong>Altro</strong> attiva <strong>Modalità prova</strong> per provare anche fuori orario. Se hai già configurato l’app, non cancellare i tuoi viaggi. Ricorda che questa opzione non nasconde i dati salvati.</li>
           <li>Tocca <strong>Prenota un viaggio</strong>, scegli viaggio e giorno. Inserisci l’ora di arrivo, tocca <strong>Continua</strong> e poi <strong>Prenota sul sito CTM</strong>.</li>
-          <li>Cerca il messaggio <strong>AmicoBus 0.5.1</strong> sopra il modulo e la dicitura <strong>Prova. Non inviare.</strong> Tocca <strong>Ascolta il viaggio</strong> per sentire il riepilogo, se il telefono supporta la lettura vocale. Tocca <strong>Vedi il modulo di prova</strong> per andare all’inizio del modulo. Se mancano dati, il pulsante si chiama <strong>Controlla il modulo</strong>. Controlla passeggero, data, orari, fermate e civici. Il riepilogo mostra i dati scelti nell’app e non cambia se correggi il modulo.</li>
-          <li>In prova lo script 0.5.1 blocca l’invio. <strong>Non toccare Invia prenotazione</strong>. Se il messaggio manca, chiudi la pagina e controlla lo script attivo.</li>
+          <li>Cerca il messaggio <strong>AmicoBus 0.6.0</strong> sopra il modulo e la dicitura <strong>Prova. Non inviare.</strong> Tocca <strong>Ascolta il viaggio</strong> per sentire il riepilogo, se il telefono supporta la lettura vocale. Il pulsante giallo <strong>PRENOTA</strong> è disattivato. Tocca <strong>Ri-controlla il modulo</strong> per andare all’inizio del modulo senza inviare nulla. Controlla passeggero, data, orari, fermate e civici. Il riepilogo mostra i dati scelti nell’app e non cambia se correggi il modulo.</li>
+          <li>In prova lo script 0.6.0 blocca l’invio. <strong>Non toccare Invia prenotazione</strong>. Se il messaggio manca, chiudi la pagina e controlla lo script attivo.</li>
           <li>Torna nell'app e disattiva la modalità prova.</li>
         </ol>
       </div>
@@ -466,7 +466,7 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
         <div class="step-head"><span class="num">1</span><h3>Prenota quando il semaforo è verde</h3></div>
         <p>Scegli il viaggio e il giorno. Alla domanda <strong>A che ora vuoi arrivare a destinazione?</strong> conferma o cambia l’orario. Tocca <strong>Continua</strong>. Puoi ancora correggerlo con <strong>Modifica ora di arrivo</strong> o ascoltare il riepilogo con <strong>Ascolta</strong>.</p>
         <p><strong>Partita del Cagliari.</strong> Indica quando vuoi essere all’ingresso Distinti. Per esempio, se la partita inizia alle 15:00 e vuoi essere lì un’ora prima, scegli 14:00. Per il ritorno controlla le indicazioni di CTM e completa gli eventuali campi rimasti vuoti.</p>
-        <p>Disattiva la modalità prova e verifica di usare il tuo profilo. Tocca <strong>Prenota sul sito CTM</strong>, controlla i dati e completa il modulo. Se tutti i campi risultano compilati, <strong>Vai al pulsante di invio</strong> ti porta in fondo al modulo senza inviarlo. Segui eventuali verifiche richieste dal sito e tocca <strong>Invia prenotazione</strong> solo per una corsa reale. Se preferisci chiamare, scegli <strong>Prenota al telefono</strong> e leggi il testo proposto.</p>
+        <p>Disattiva la modalità prova e verifica di usare il tuo profilo. Tocca <strong>Prenota sul sito CTM</strong>, controlla i dati e completa il modulo. Nel riquadro blu puoi ascoltare il viaggio e usare <strong>Ri-controlla il modulo</strong> per rivedere i dati. <strong>PRENOTA</strong> invia subito la richiesta a CTM con un tocco. Se è disattivato, fuori dalla modalità prova puoi controllare i campi e usare <strong>Invia prenotazione</strong> in fondo al modulo. Segui le eventuali verifiche e attendi il messaggio di CTM prima di segnare la richiesta come inviata. Se preferisci chiamare, scegli <strong>Prenota al telefono</strong> e leggi il testo proposto.</p>
       </div>
       <div class="shots"><figure class="phone"><div class="example"><small>Esempio</small><strong>Controlla il viaggio</strong><span>🏠 Casa → 🏫 Centro diurno</span><span>Arrivo alle 08:30</span><span>Ritorno alle 13:00</span><span>Modifica ora di arrivo</span></div><figcaption>Il riepilogo prima dell’invio.</figcaption></figure></div>
     </article>
